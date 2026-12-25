@@ -1,12 +1,63 @@
 # CIRP — Customer Intelligence & Retention Platform
 
-The supported application is the web UI in `app/`. It scores invoice Excel files
-using four existing model families: Random Forest, Deep Learning FTT, K-Means and
-BG/NBD. The app never retrains models or substitutes demonstration scores.
+A web platform that turns retail invoice files into customer insights: who is likely
+to stop buying (churn) within 90 days, which segment each customer belongs to, and
+how likely they are to stay active and purchase again.
 
-Project location: `E:\cloud cirp\CIRP` (inside `E:\cloud cirp`). Keep `app/` and
-`model/` beside each other: `app/server.ts` resolves the default model root as
-`../model`. The retired Streamlit app and superseded backend copies were removed.
+Team project built during DEPI (Digital Egypt Pioneers Initiative).
+Original team repository: [nhahub/NHA-5-011](https://github.com/nhahub/NHA-5-011)
+
+## My role — Sohaib Mohamed (churn prediction)
+
+- Compared Logistic Regression, Decision Tree and Random Forest classifiers.
+- Evaluated them with precision, recall and F1-score, not accuracy alone.
+- Tuned the Random Forest and selected the decision threshold on validation data.
+- Selected the final model, justified the choice and saved it for use in the platform.
+
+| Random Forest, test set | Score |
+|---|---|
+| Recall | 95.87% |
+| Precision | 66.20% |
+| F1-score | 78.32% |
+| PR-AUC | 0.8224 |
+| ROC-AUC | 0.8010 |
+
+The threshold favors recall: missing a customer who is about to leave usually costs
+more than sending an unnecessary offer.
+
+## Features
+
+- Churn scoring with Random Forest, compared against a deep-learning model (FT-Transformer).
+- Customer segmentation into six groups with K-Means.
+- Activity probability and expected purchases with BG/NBD.
+- Web interface (React + Express) with batch scoring, exports and analysis history.
+
+## Team
+
+| Member | Area |
+|---|---|
+| Mohamed Atef Mohamed Abdo | Project leader, data and documentation |
+| Mohamed Ahmed Ebrahim | Data preprocessing and features |
+| Omar Deyaa El-Sayed | Segmentation |
+| Sohaib Mohamed Mohamed Mustafa | Churn prediction |
+| Mohamed Hamada Omar | Deep learning and interface design |
+| Hussein El-Desouky Ibrahim Othman | Integration and quality |
+
+## Run the app
+
+Prerequisites: Node.js 22+ and the three Python environments below. If the environments are missing, follow the first-time setup below.
+
+```
+.\run_app.cmd
+```
+
+Or run `npm.cmd install` followed by `npm.cmd run dev` from `app/`.
+The `.cmd` form also works in PowerShell when execution policy blocks `npm.ps1`.
+
+Open http://127.0.0.1:3000. Put `GEMINI_API_KEY` in `app/.env` (only needed for the AI
+retention playbook).
+
+## Project structure
 
 ```
 CIRP/
@@ -33,22 +84,6 @@ CIRP/
 ├─ requirements.txt     entry point for the main Python worker only
 └─ run_app.cmd          Windows web-app launcher
 ```
-
-## Run the app
-
-Prerequisites: Node.js 22+ and the three Python environments below. The local
-environments already exist in this workspace; do not delete or recreate them to
-run the app.
-
-```
-.\run_app.cmd
-```
-
-Or run `npm.cmd install` followed by `npm.cmd run dev` from `app/`.
-The `.cmd` form also works in PowerShell when execution policy blocks `npm.ps1`.
-
-Open http://127.0.0.1:3000. Put `GEMINI_API_KEY` in `app/.env` (only needed for the AI
-retention playbook).
 
 ## Python dependencies
 
@@ -130,21 +165,3 @@ This collects only the current backend/web-app tests, including the full trainin
 feature-parity check. The retired Streamlit tests have been removed, not hidden
 with skip markers or test exclusions. Frontend tests, type checking and build
 commands are in [app/README.md](app/README.md).
-
-## Saved analyses and preservation
-
-- The active app database is `app/data/cirp-app.db`. It stores the most recent five
-  analyses and uploaded workbooks. Cleanup does not clear or rewrite it.
-- Historical results retain their original diagnostics. For an old
-  `reconstructed-v1` result, select **Data Management → Recalculate saved workbook
-  with selected date**; a current runtime does not retroactively change saved scores.
-- The 80 files listed in `model/spec/preserved-files.json` remain protected,
-  including model artifacts, reference datasets, imported BG/NBD files and
-  `model/data/cirp.db`. The raw `.zip`/`.xlsx` copies and DL experiment outputs
-  were retained because they are reference/provenance files, not app backups.
-- Word/PDF deliverables and research notebooks/reports are retained. Older
-  unchecked implementation notes in `app/tasks/` and `model/tasks/` are not deleted
-  or overwritten as though their work had been completed.
-- `node_modules`, `app/dist` and the three Python environments are generated or
-  installed dependencies, but are kept locally so the working application is not
-  broken. Python/test caches can be regenerated safely.
